@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="使用瀏覽器攝影機估算心率，並記錄坐站、單腳站立和垂直跳成績。">
+  <title>體適能評估室</title>
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><span class="logo" aria-hidden="true">◈</span> 體適能評估室</div>
+    <a class="nav-link" href="#records">評估紀錄</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">FITNESS ASSESSMENT</p>
+        <h1 id="page-title">體適能評估</h1>
+        <p>透過攝影機估算心率，記錄每次體適能測驗的成績。</p>
+      </div>
+      <a class="button-link primary" href="#heart">開始評估</a>
+    </section>
+
+    <section class="overview" aria-label="最近一次紀錄">
+      <div class="section-title"><h2>最近一次紀錄</h2></div>
+      <div class="metrics">
+        <div class="metric"><h3>心率估算</h3><strong id="metric-heart">—</strong><span id="meta-heart">次／分鐘</span></div>
+        <div class="metric"><h3>30 秒坐站</h3><strong id="metric-chair">—</strong><span>次</span></div>
+        <div class="metric"><h3>單腳站立</h3><strong id="metric-balance">—</strong><span id="meta-balance">秒</span></div>
+        <div class="metric"><h3>垂直跳</h3><strong id="metric-jump">—</strong><span>公分</span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" id="heart" aria-labelledby="heart-title">
+        <div class="panel-head">
+          <div><h2 id="heart-title">攝影機心率估算</h2><p class="panel-subtitle">rPPG · 遠端光體積描記法</p></div>
+          <span class="badge" id="camera-state">攝影機關閉</span>
+        </div>
+        <div class="stage" id="camera-stage">
+          <div id="camera-empty" class="stage-empty">
+            <div class="camera-icon" aria-hidden="true"><i></i></div>
+            <strong id="stage-title">開啟攝影機以開始量測</strong>
+            <span id="stage-detail">正面光線均勻，額頭與雙頰對準框線。</span>
+          </div>
+          <div id="camera-view" class="camera-view" hidden>
+            <video id="camera" autoplay muted playsinline aria-label="即時攝影機預覽"></video>
+            <div class="guide" aria-hidden="true">
+              <div class="face-outline"></div>
+              <div id="roi-forehead" class="roi"></div>
+              <div id="roi-left" class="roi"></div>
+              <div id="roi-right" class="roi"></div>
+            </div>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <div class="control-row">
+            <label for="context">量測情境
+              <select id="context"><option value="rest">靜息</option><option value="after">運動後（停止動作）</option></select>
+            </label>
+            <div class="camera-buttons">
+              <button class="primary" id="enable-camera" type="button">開啟攝影機</button>
+              <button class="primary" id="start-measurement" type="button" hidden>量測 30 秒</button>
+              <button id="close-camera" type="button" hidden>關閉攝影機</button>
+              <button id="cancel-measurement" type="button" hidden>取消量測</button>
+            </div>
+          </div>
+          <div id="measure-progress" class="progress-area" hidden>
+            <label for="progress">量測進度</label><span id="time-left" aria-hidden="true">30 秒</span>
+            <progress id="progress" max="30" value="0"></progress>
+          </div>
+          <p id="camera-message" class="help" role="status">量測時保持靜止，避免說話和轉頭。影像只在此瀏覽器即時處理。</p>
+          <div class="result" id="heart-result" hidden>
+            <div><span id="result-label">估算心率</span><div><strong id="result-value">—</strong> <span>次／分鐘</span></div></div>
+            <button id="save-heart" type="button">儲存心率</button>
+          </div>
+          <button class="text-button" id="demo" type="button">試看合成訊號示範</button>
+        </div>
+      </section>
+
+      <section class="panel" id="fitness" aria-labelledby="fitness-title">
+        <div class="panel-head">
+          <div><h2 id="fitness-title">體適能測驗</h2><p class="panel-subtitle">選擇項目，記錄實測成績</p></div>
+        </div>
+        <form id="fitness-form">
+          <div class="fields">
+            <label class="wide">測驗項目
+              <select id="fitness-type">
+                <option value="chair">30 秒坐站</option>
+                <option value="balance">單腳站立</option>
+                <option value="jump">垂直跳</option>
+              </select>
+            </label>
+            <p class="test-guide wide" id="fitness-guide"></p>
+            <div class="test-timer wide" id="test-timer">
+              <div class="timer-readout"><span id="timer-label">倒數計時</span><strong id="timer-value">30.0 <span>秒</span></strong></div>
+              <div class="timer-buttons">
+                <button id="toggle-timer" type="button">開始計時</button>
+                <button id="reset-timer" disabled type="button">重設</button>
+              </div>
+            </div>
+            <label class="wide" id="side-field" hidden>站立腳
+              <select id="fitness-side"><option value="left">左腳</option><option value="right">右腳</option></select>
+            </label>
+            <label class="wide"><span id="score-label">完成次數（次）</span>
+              <input id="fitness-value" type="number" min="0" step="1" placeholder="輸入次數" required aria-describedby="fitness-guide">
+            </label>
+          </div>
+          <div class="actions"><button class="primary" type="submit">儲存測驗成績</button></div>
+          <p class="help" id="fitness-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel log" id="records" aria-labelledby="records-title">
+      <div class="panel-head"><h2 id="records-title">評估紀錄 <small id="record-count"></small></h2><button id="export" type="button" disabled>匯出 CSV</button></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="評估紀錄表">
+        <table>
+          <thead><tr><th scope="col">時間</th><th scope="col">評估項目</th><th scope="col">結果</th><th scope="col">情境</th><th scope="col">操作</th></tr></thead>
+          <tbody id="record-rows"></tbody>
+        </table>
+      </div>
+      <p id="record-message" class="help records-message" role="status"></p>
+    </section>
+    <footer>評估紀錄儲存在此瀏覽器。心率為體適能參考估計，無醫療診斷用途。</footer>
+  </main>
+</body>
+</html>
